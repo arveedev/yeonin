@@ -124,20 +124,20 @@ export default function ParticleField({ count = 18 }) {
             exit={{ opacity: 0, transition: { duration: 0.6 } }}
             style={{
               position: "fixed",
-              left: 0,
-              right: 0,
-              top: 0,
+              left: "50%",
+              top: "10%",
+              transform: "translateX(-50%)",
               zIndex: 6,
-              padding: "22px 28px 26px",
+              width: "min(88vw, 320px)",
               textAlign: "center",
               pointerEvents: "none",
-              background:
-                "linear-gradient(180deg, rgba(8,4,12,0.94) 0%, rgba(8,4,12,0.94) 70%, rgba(8,4,12,0) 100%)",
               fontFamily: "var(--font-display)",
               fontWeight: 700,
               fontSize: "18px",
               lineHeight: 1.7,
               color: "#ffffff",
+              WebkitTextStroke: "3px rgba(8, 4, 12, 0.85)",
+              paintOrder: "stroke fill",
             }}
           >
             {MAPLE_LEAF_QUOTE_CHARS.map((char, index) =>

@@ -12,7 +12,7 @@ import { useProgress } from "./hooks/useProgress";
 export default function App() {
   const today = getTodayDateString();
   const [selectedDate, setSelectedDate] = useState(null);
-  const { markOpened, openedCount, isOpened } = useProgress();
+  const { markOpened, isOpened } = useProgress();
 
   const selectedDay = DAYS.find((d) => d.date === selectedDate);
   const isFinale = selectedDay?.type === "finale";
@@ -30,12 +30,7 @@ export default function App() {
       <ParticleField />
 
       {!selectedDay && (
-        <>
-          <p style={{ position: "relative", zIndex: 1, textAlign: "center", paddingTop: "12px" }}>
-            {openedCount}/26 hearts collected
-          </p>
-          <HeartPath days={DAYS} today={today} onSelectDay={handleSelectDay} isOpened={isOpened} />
-        </>
+        <HeartPath days={DAYS} today={today} onSelectDay={handleSelectDay} isOpened={isOpened} />
       )}
 
       <AnimatePresence>
