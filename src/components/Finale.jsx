@@ -32,6 +32,24 @@ export default function Finale({ days }) {
         textAlign: "center",
       }}
     >
+      <motion.img
+        src="/illustrations/couple-back-to-back.png"
+        alt=""
+        aria-hidden="true"
+        initial={{ opacity: 0, x: 24, y: 24 }}
+        animate={{ opacity: 1, x: 0, y: 0 }}
+        transition={{ delay: 1.4, duration: 1.2 }}
+        style={{
+          position: "fixed",
+          right: "4%",
+          bottom: 0,
+          width: "40vw",
+          maxWidth: "170px",
+          pointerEvents: "none",
+          zIndex: 3,
+        }}
+      />
+
       <motion.h1
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}

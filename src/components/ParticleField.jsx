@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const HEART = "\u{1F49C}";
 const MAPLE_LEAF = "\u{1F341}";
-// heart, maple leaf, sparkle, flower (buckwheat), scarf, dagger (goblin's blade), mic (bts stage)
-const GLYPHS = [HEART, MAPLE_LEAF, "✨", "❀", "\u{1F9E3}", "\u{1F5E1}\u{FE0F}", "\u{1F3A4}"];
+// heart, maple leaf, sparkle, flower (buckwheat), scarf, snow, mic (bts stage)
+const GLYPHS = [HEART, MAPLE_LEAF, "✨", "❀", "\u{1F9E3}", "\u{2744}\u{FE0F}", "\u{1F3A4}"];
 
 const MAPLE_LEAF_QUOTE =
   "If you catch a falling maple leaf, you'll fall in love with the person you're walking with.";
