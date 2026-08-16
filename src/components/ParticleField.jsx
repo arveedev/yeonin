@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 
-const GLYPHS = ["\u{1F49C}", "\u{1F341}", "✨", "❀"]; // heart, maple leaf, sparkle, flower (buckwheat)
+// heart, maple leaf, sparkle, flower (buckwheat), scarf, dagger (goblin's blade), mic (bts stage)
+const GLYPHS = ["\u{1F49C}", "\u{1F341}", "✨", "❀", "\u{1F9E3}", "\u{1F5E1}\u{FE0F}", "\u{1F3A4}"];
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;

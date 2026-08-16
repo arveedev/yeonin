@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
 const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
+const ROW_HEIGHT = 64; // px — fixed row height, so the connecting path lines up exactly with each marker
+const MAX_OFFSET_PERCENT = 20; // keeps every marker safely inside the padded container, never clipped off-screen
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
@@ -26,16 +28,24 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
   const finaleDay = days[days.length - 1];
   const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
 
-  // Independent random jitter per day, smoothed against its neighbors so the
-  // path bends freely in both directions with no fixed curve or direction,
-  // and never gets stuck hugging one edge the way a clamped walk can.
+  // Independent random jitter per day, smoothed across a wide neighbor
+  // window so the path bends freely in both directions (no fixed curve or
+  // direction) without turning into disconnected zigzag noise, and capped
+  // to a safe percentage of the container width so nothing clips off-screen.
   const jitter = days.map((_, index) => pseudoRandom(index * 17.233 + 5) * 2 - 1);
-  const offsets = jitter.map((value, index) => {
+  const offsetsPercent = jitter.map((value, index) => {
+    const prev2 = jitter[index - 2] ?? value;
     const prev = jitter[index - 1] ?? value;
     const next = jitter[index + 1] ?? value;
-    const smoothed = (prev + value * 2 + next) / 4;
-    return smoothed * 140;
+    const next2 = jitter[index + 2] ?? value;
+    const smoothed = (prev2 + prev * 2 + value * 3 + next * 2 + next2) / 9;
+    return smoothed * MAX_OFFSET_PERCENT;
   });
+
+  const totalHeight = days.length * ROW_HEIGHT;
+  const pathD = offsetsPercent
+    .map((pct, index) => `${index === 0 ? "M" : "L"} ${50 + pct} ${index * ROW_HEIGHT + ROW_HEIGHT / 2}`)
+    .join(" ");
 
   return (
     <div style={{ position: "relative", padding: "24px 16px", zIndex: 1 }}>
@@ -62,75 +72,97 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         </div>
       )}
 
-      {days.map((day, index) => {
-        const unlocked = isDateUnlocked(day.date, today);
-        const isFinale = day.type === "finale";
-        const isSignificant = isFinale || SIGNIFICANT_TYPES.includes(day.type);
-        const xOffset = offsets[index];
-        const showSparkle = unlocked && !isOpened(day.date);
-        const size = isFinale ? 60 : isSignificant ? 52 : 38;
-        const badgeOffset = size / 2 + 10;
+      <div style={{ position: "relative", height: totalHeight }}>
+        <svg
+          aria-hidden="true"
+          viewBox={`0 0 100 ${totalHeight}`}
+          preserveAspectRatio="none"
+          style={{ position: "absolute", inset: 0, width: "100%", height: "100%", zIndex: 0 }}
+        >
+          <path
+            d={pathD}
+            fill="none"
+            stroke="var(--color-scarf-red)"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeDasharray="1 7"
+            opacity="0.65"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
 
-        return (
-          <div
-            key={day.date}
-            style={{
-              position: "relative",
-              zIndex: 1,
-              display: "flex",
-              justifyContent: "center",
-              transform: `translateX(${xOffset}px)`,
-              marginBottom: "18px",
-            }}
-          >
-            {showSparkle && (
-              <span
-                aria-label="new"
-                style={{
-                  position: "absolute",
-                  top: -6,
-                  right: `calc(50% - ${badgeOffset}px)`,
-                  fontSize: "14px",
-                  pointerEvents: "none",
-                }}
-              >
-                ✨
-              </span>
-            )}
-            <motion.button
-              type="button"
-              aria-label={day.title}
-              disabled={!unlocked}
-              onClick={() => unlocked && onSelectDay(day.date)}
-              animate={unlocked ? { scale: [1, 1.08, 1] } : {}}
-              transition={{ duration: 2, repeat: unlocked ? Infinity : 0 }}
+        {days.map((day, index) => {
+          const unlocked = isDateUnlocked(day.date, today);
+          const isFinale = day.type === "finale";
+          const isSignificant = isFinale || SIGNIFICANT_TYPES.includes(day.type);
+          const leftPercent = 50 + offsetsPercent[index];
+          const showSparkle = unlocked && !isOpened(day.date);
+          const size = isFinale ? 60 : isSignificant ? 52 : 38;
+          const badgeOffset = size / 2 + 10;
+
+          return (
+            <div
+              key={day.date}
               style={{
-                width: size,
-                height: size,
-                border: "none",
-                borderRadius: isSignificant ? 0 : "50%",
+                position: "absolute",
+                top: index * ROW_HEIGHT,
+                left: `${leftPercent}%`,
+                transform: "translateX(-50%)",
+                height: ROW_HEIGHT,
                 display: "flex",
                 alignItems: "center",
-                justifyContent: "center",
-                padding: 0,
-                background: isSignificant
-                  ? "transparent"
-                  : unlocked
-                    ? "var(--color-scarf-red)"
-                    : "rgba(255,255,255,0.15)",
-                color: unlocked
-                  ? isFinale
-                    ? "var(--color-goblin-amber)"
-                    : "var(--color-scarf-red)"
-                  : "rgba(255,255,255,0.3)",
-                cursor: unlocked ? "pointer" : "not-allowed",
+                zIndex: 1,
               }}
             >
-              {isSignificant ? <HeartIcon size={size} /> : null}
-            </motion.button>
-          </div>
-        );
-      })}
+              {showSparkle && (
+                <span
+                  aria-label="new"
+                  style={{
+                    position: "absolute",
+                    top: -6,
+                    right: `calc(50% - ${badgeOffset}px)`,
+                    fontSize: "14px",
+                    pointerEvents: "none",
+                  }}
+                >
+                  ✨
+                </span>
+              )}
+              <motion.button
+                type="button"
+                aria-label={day.title}
+                disabled={!unlocked}
+                onClick={() => unlocked && onSelectDay(day.date)}
+                animate={unlocked ? { scale: [1, 1.08, 1] } : {}}
+                transition={{ duration: 2, repeat: unlocked ? Infinity : 0 }}
+                style={{
+                  width: size,
+                  height: size,
+                  border: "none",
+                  borderRadius: isSignificant ? 0 : "50%",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  padding: 0,
+                  background: isSignificant
+                    ? "transparent"
+                    : unlocked
+                      ? "var(--color-scarf-red)"
+                      : "rgba(255,255,255,0.15)",
+                  color: unlocked
+                    ? isFinale
+                      ? "var(--color-goblin-amber)"
+                      : "var(--color-scarf-red)"
+                    : "rgba(255,255,255,0.3)",
+                  cursor: unlocked ? "pointer" : "not-allowed",
+                }}
+              >
+                {isSignificant ? <HeartIcon size={size} /> : null}
+              </motion.button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
