@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 const HEART = "\u{1F49C}";
@@ -8,12 +8,24 @@ const GLYPHS = [HEART, MAPLE_LEAF, "✨", "❀", "\u{1F9E3}", "\u{1F5E1}\u{FE0F}
 
 const MAPLE_LEAF_QUOTE =
   "If you catch a falling maple leaf, you'll fall in love with the person you're walking with.";
-const MAPLE_LEAF_QUOTE_CHARS = Array.from(MAPLE_LEAF_QUOTE);
 const REVEAL_STAGGER_MS = 35;
 const REVEAL_CHAR_DURATION_MS = 700;
 const READ_BUFFER_MS = 3500;
 const QUOTE_DISPLAY_MS =
-  MAPLE_LEAF_QUOTE_CHARS.length * REVEAL_STAGGER_MS + REVEAL_CHAR_DURATION_MS + READ_BUFFER_MS;
+  Array.from(MAPLE_LEAF_QUOTE).length * REVEAL_STAGGER_MS + REVEAL_CHAR_DURATION_MS + READ_BUFFER_MS;
+
+// Group letters by word (each word's own inline-block + nowrap) so the
+// letter-by-letter animation can never split a word mid-way across a line —
+// only the space between word groups is a valid line-break point.
+function buildWordGroups(quote) {
+  let cursor = 0;
+  return quote.split(" ").map((word) => {
+    const chars = Array.from(word).map((char) => ({ char, absoluteIndex: cursor++ }));
+    cursor += 1; // account for the space between words in the stagger timing
+    return chars;
+  });
+}
+const MAPLE_LEAF_WORD_GROUPS = buildWordGroups(MAPLE_LEAF_QUOTE);
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
@@ -140,25 +152,28 @@ export default function ParticleField({ count = 18 }) {
               paintOrder: "stroke fill",
             }}
           >
-            {MAPLE_LEAF_QUOTE_CHARS.map((char, index) =>
-              char === " " ? (
-                <span key={index}> </span>
-              ) : (
-                <motion.span
-                  key={index}
-                  initial={{ opacity: 0, filter: "blur(10px)", y: 10 }}
-                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
-                  transition={{
-                    delay: (index * REVEAL_STAGGER_MS) / 1000,
-                    duration: REVEAL_CHAR_DURATION_MS / 1000,
-                    ease: "easeOut",
-                  }}
-                  style={{ display: "inline-block" }}
-                >
-                  {char}
-                </motion.span>
-              )
-            )}
+            {MAPLE_LEAF_WORD_GROUPS.map((word, wordIndex) => (
+              <Fragment key={wordIndex}>
+                <span style={{ display: "inline-block", whiteSpace: "nowrap" }}>
+                  {word.map(({ char, absoluteIndex }) => (
+                    <motion.span
+                      key={absoluteIndex}
+                      initial={{ opacity: 0, filter: "blur(10px)", y: 10 }}
+                      animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                      transition={{
+                        delay: (absoluteIndex * REVEAL_STAGGER_MS) / 1000,
+                        duration: REVEAL_CHAR_DURATION_MS / 1000,
+                        ease: "easeOut",
+                      }}
+                      style={{ display: "inline-block" }}
+                    >
+                      {char}
+                    </motion.span>
+                  ))}
+                </span>
+                {wordIndex < MAPLE_LEAF_WORD_GROUPS.length - 1 ? " " : null}
+              </Fragment>
+            ))}
           </motion.div>
         )}
       </AnimatePresence>
