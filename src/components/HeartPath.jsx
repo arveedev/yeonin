@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
@@ -58,6 +59,18 @@ function HeartIcon({ size }) {
 export default function HeartPath({ days, today, onSelectDay, isOpened = () => false }) {
   const finaleDay = days[days.length - 1];
   const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
+  const focusRef = useRef(null);
+
+  // The most recently unlocked day — where she'd actually want to land,
+  // instead of always scrolling back up to day one.
+  let focusIndex = 0;
+  days.forEach((day, index) => {
+    if (isDateUnlocked(day.date, today)) focusIndex = index;
+  });
+
+  useEffect(() => {
+    focusRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, []);
 
   // A dominant traveling sine wave carries the path through several full
   // S-bends — a genuinely flowing ribbon, not a wandering line — with a
@@ -149,6 +162,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
           return (
             <div
               key={day.date}
+              ref={index === focusIndex ? focusRef : undefined}
               style={{
                 position: "absolute",
                 top: index * ROW_HEIGHT,
