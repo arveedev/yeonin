@@ -61,7 +61,7 @@ Winding heart-path layout: a curving path (SVG) with one heart marker per day, g
 | D-22 | buckwheat-bloom | tap-to-grow interaction, field blooms around a quote |
 | D-21 | letter fragment 2 | |
 | D-20 | quiz | "how well do you know us" multiple choice |
-| D-19 | photocard-pull | pack-opening animation, 3+ cards drawn from pool of all 7 members |
+| D-19 | photocard-pull | pack-opening animation, reveals all 7 members' cards |
 | D-18 | memory-photo | |
 | D-17 | letter fragment 3 | |
 | D-16 | seashore-milestone 1 | goblin beach scene as backdrop for a special message |
@@ -70,7 +70,7 @@ Winding heart-path layout: a curving path (SVG) with one heart marker per day, g
 | D-13 | memory-photo | |
 | D-12 | buckwheat-bloom | second tap-to-grow, different quote |
 | D-11 | letter fragment 5 | |
-| D-10 | photocard-pull | 3+ cards from pool of all 7 members |
+| D-10 | photocard-pull | reveals all 7 members' cards |
 | D-9 | memory-photo | |
 | D-8 | letter fragment 6 | |
 | D-7 | quiz | "finish the line" inside-joke fill-in-the-blank |
@@ -82,7 +82,7 @@ Winding heart-path layout: a curving path (SVG) with one heart marker per day, g
 | D-1 | final fragment + countdown clock | hour-by-hour countdown appears |
 | Sep 11 | finale | see below |
 
-**Photocard pull rule**: each pull day draws at least 3 cards from a shared pool covering all 7 BTS members, so across the two pull days most/all members are seen.
+**Photocard pull rule**: each of the 2 pull days reveals all 7 BTS members' photocards (via a pack-opening animation that draws each card in sequence), so both pull days give her the complete set.
 
 ## Finale (Sep 11)
 
