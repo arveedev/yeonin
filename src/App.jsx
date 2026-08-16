@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import "./styles/theme.css";
 import ParticleField from "./components/ParticleField";
 import HeartPath from "./components/HeartPath";
@@ -37,7 +38,11 @@ export default function App() {
         </>
       )}
 
-      {selectedDay && !isFinale && <DayCard day={selectedDay} onClose={() => setSelectedDate(null)} />}
+      <AnimatePresence>
+        {selectedDay && !isFinale && (
+          <DayCard key={selectedDay.date} day={selectedDay} onClose={() => setSelectedDate(null)} />
+        )}
+      </AnimatePresence>
 
       {selectedDay && isFinale && <Finale days={DAYS} />}
     </main>

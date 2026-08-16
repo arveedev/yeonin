@@ -1,20 +1,79 @@
 import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
+const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
+
+function pseudoRandom(seed) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
+function daysUntil(fromDateStr, toDateStr) {
+  const from = new Date(`${fromDateStr}T00:00:00`);
+  const to = new Date(`${toDateStr}T00:00:00`);
+  return Math.max(0, Math.round((to - from) / (1000 * 60 * 60 * 24)));
+}
+
+function HeartIcon({ size }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 32 29" fill="currentColor" aria-hidden="true">
+      <path d="M16 29 C 6 21, 0 14, 0 8 C 0 3, 4 0, 8.5 0 C 12 0, 15 2, 16 5 C 17 2, 20 0, 23.5 0 C 28 0, 32 3, 32 8 C 32 14, 26 21, 16 29 Z" />
+    </svg>
+  );
+}
+
 export default function HeartPath({ days, today, onSelectDay, isOpened = () => false }) {
+  const finaleDay = days[days.length - 1];
+  const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
+
+  // A bounded random walk instead of a fixed curve, so the path wanders
+  // unpredictably day to day rather than tracing one constant direction.
+  let cursor = 0;
+  const offsets = days.map((_, index) => {
+    const step = (pseudoRandom(index * 12.9898 + 4) - 0.5) * 90;
+    cursor = Math.max(-100, Math.min(100, cursor + step));
+    return cursor;
+  });
+
   return (
     <div style={{ position: "relative", padding: "24px 16px", zIndex: 1 }}>
+      {countdownNumber !== null && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: "min(45vw, 280px)",
+            fontWeight: 500,
+            color: "var(--color-bts-purple)",
+            opacity: 0.5,
+            zIndex: 0,
+            pointerEvents: "none",
+            overflow: "hidden",
+          }}
+        >
+          {countdownNumber}
+        </div>
+      )}
+
       {days.map((day, index) => {
         const unlocked = isDateUnlocked(day.date, today);
         const isFinale = day.type === "finale";
-        const xOffset = Math.sin(index * 0.9) * 40;
+        const isSignificant = isFinale || SIGNIFICANT_TYPES.includes(day.type);
+        const xOffset = offsets[index];
         const showSparkle = unlocked && !isOpened(day.date);
+        const size = isFinale ? 60 : isSignificant ? 52 : 38;
+        const badgeOffset = size / 2 + 10;
 
         return (
           <div
             key={day.date}
             style={{
               position: "relative",
+              zIndex: 1,
               display: "flex",
               justifyContent: "center",
               transform: `translateX(${xOffset}px)`,
@@ -27,7 +86,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
                 style={{
                   position: "absolute",
                   top: -6,
-                  right: `calc(50% - ${(isFinale ? 48 : 34) / 2 + 10}px)`,
+                  right: `calc(50% - ${badgeOffset}px)`,
                   fontSize: "14px",
                   pointerEvents: "none",
                 }}
@@ -43,20 +102,28 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
               animate={unlocked ? { scale: [1, 1.08, 1] } : {}}
               transition={{ duration: 2, repeat: unlocked ? Infinity : 0 }}
               style={{
-                width: isFinale ? 48 : 34,
-                height: isFinale ? 48 : 34,
-                borderRadius: "50%",
+                width: size,
+                height: size,
                 border: "none",
-                background: unlocked
+                borderRadius: isSignificant ? 0 : "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 0,
+                background: isSignificant
+                  ? "transparent"
+                  : unlocked
+                    ? "var(--color-scarf-red)"
+                    : "rgba(255,255,255,0.15)",
+                color: unlocked
                   ? isFinale
                     ? "var(--color-goblin-amber)"
                     : "var(--color-scarf-red)"
-                  : "rgba(255,255,255,0.15)",
-                color: "var(--color-text-light)",
+                  : "rgba(255,255,255,0.3)",
                 cursor: unlocked ? "pointer" : "not-allowed",
               }}
             >
-              {isFinale ? "❤" : ""}
+              {isSignificant ? <HeartIcon size={size} /> : null}
             </motion.button>
           </div>
         );
