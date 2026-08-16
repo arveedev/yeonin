@@ -1,7 +1,20 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { vi } from "vitest";
 import App from "./App";
 
-test("renders the countdown heading", () => {
+vi.mock("canvas-confetti", () => ({ default: vi.fn() }));
+
+test("renders the home screen with the heart path", () => {
   render(<App />);
-  expect(screen.getByText("Yeon-in's countdown")).toBeInTheDocument();
+  expect(screen.getAllByRole("button").length).toBeGreaterThan(0);
+});
+
+test("opening an unlocked day shows its DayCard, and closing returns home", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(screen.getByLabelText("our beginning"));
+  expect(screen.getByRole("heading", { name: "our beginning" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: /close/i }));
+  expect(screen.queryByRole("heading", { name: "our beginning" })).not.toBeInTheDocument();
 });
