@@ -115,7 +115,7 @@ export default function ParticleField({ count = 18 }) {
         inset: 0,
         overflow: "hidden",
         pointerEvents: "none",
-        zIndex: 0,
+        zIndex: 6,
       }}
     >
       {particles.map((p) => (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import confetti from "canvas-confetti";
 
 export default function QuizCard({ content }) {
   const [selected, setSelected] = useState(null);
@@ -13,6 +14,9 @@ export default function QuizCard({ content }) {
     }
     setError("");
     setChecked(true);
+    if (selected === content.correctIndex) {
+      confetti({ particleCount: 100, spread: 80, colors: ["#a970d8", "#f2b25c", "#f0e0ff"] });
+    }
   };
 
   const handleSelect = (index) => {
@@ -23,7 +27,16 @@ export default function QuizCard({ content }) {
 
   return (
     <div>
-      <p>{content.question}</p>
+      <p
+        style={{
+          fontFamily: "var(--font-display)",
+          fontWeight: 600,
+          fontSize: "17px",
+          marginBottom: "14px",
+        }}
+      >
+        {content.question}
+      </p>
       <div role="radiogroup" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         {content.options.map((option, index) => {
           const isSelected = selected === index;
@@ -38,6 +51,7 @@ export default function QuizCard({ content }) {
               aria-checked={isSelected}
               aria-label={option}
               onClick={() => handleSelect(index)}
+              whileTap={{ scale: 0.97 }}
               animate={
                 showWrong
                   ? { x: [0, -8, 8, -8, 8, 0] }
@@ -51,8 +65,8 @@ export default function QuizCard({ content }) {
                 alignItems: "center",
                 justifyContent: "space-between",
                 gap: "10px",
-                padding: "10px 14px",
-                borderRadius: "8px",
+                padding: "11px 14px",
+                borderRadius: "10px",
                 textAlign: "left",
                 border: `1px solid ${
                   showCorrect
@@ -61,7 +75,7 @@ export default function QuizCard({ content }) {
                       ? "var(--color-scarf-red)"
                       : "var(--color-bts-purple)"
                 }`,
-                background: isSelected ? "rgba(169, 112, 216, 0.18)" : "transparent",
+                background: isSelected ? "rgba(169, 112, 216, 0.18)" : "rgba(255, 255, 255, 0.03)",
                 color: "var(--color-text-light)",
                 cursor: "pointer",
               }}
@@ -96,9 +110,26 @@ export default function QuizCard({ content }) {
 
       {error && <p style={{ color: "var(--color-scarf-red)", fontSize: "13px" }}>{error}</p>}
 
-      <button type="button" onClick={handleCheck} style={{ marginTop: "10px" }}>
+      <motion.button
+        type="button"
+        onClick={handleCheck}
+        whileHover={{ scale: 1.03 }}
+        whileTap={{ scale: 0.96 }}
+        style={{
+          marginTop: "14px",
+          padding: "10px 24px",
+          borderRadius: "999px",
+          border: "1px solid var(--color-bts-purple)",
+          background: "linear-gradient(135deg, var(--color-bts-purple-dark), var(--color-bts-purple))",
+          color: "#ffffff",
+          fontFamily: "var(--font-display)",
+          fontWeight: 700,
+          fontSize: "14px",
+          cursor: "pointer",
+        }}
+      >
         check
-      </button>
+      </motion.button>
     </div>
   );
 }

@@ -194,8 +194,8 @@ export const DAYS = [
     title: "Happy Birthday, Yeon-in",
     content: {
       closingParagraphs: [
-        "Happy Birthday, My Yeon-in. Today, and for all the days to come, You are my last, My Everything, and My Home.",
-        "Forever and Always Yours,",
+        "Happy birthday, my Yeon-in. Today, and for all the days to come, you are my last, my everything, and my home.",
+        "Forever and always yours,",
         "— Love",
       ],
     },

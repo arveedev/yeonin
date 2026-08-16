@@ -1,21 +1,34 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
+import confetti from "canvas-confetti";
 import { BTS_MEMBERS } from "../../data/btsMembers";
+import { useCollectedMembers } from "../../hooks/useCollectedMembers";
 
 export default function BtsGameCard({ content }) {
   const [selectedId, setSelectedId] = useState(null);
   const [result, setResult] = useState(null);
+  const { unlock } = useCollectedMembers();
+
+  const choices = content.options
+    ? content.options.map((id) => BTS_MEMBERS.find((member) => member.id === id)).filter(Boolean)
+    : BTS_MEMBERS;
+  const correctMember = BTS_MEMBERS.find((member) => member.id === content.correctMemberId);
 
   const handlePick = (memberId) => {
     setSelectedId(memberId);
-    setResult(memberId === content.correctMemberId ? "correct" : "wrong");
+    const isRight = memberId === content.correctMemberId;
+    setResult(isRight ? "correct" : "wrong");
+    if (isRight) {
+      unlock(content.correctMemberId);
+      confetti({ particleCount: 100, spread: 80, colors: ["#a970d8", "#f2b25c", "#f0e0ff"] });
+    }
   };
 
   return (
     <div>
       <p>{content.clue}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px" }}>
-        {BTS_MEMBERS.map((member) => {
+        {choices.map((member) => {
           const isSelected = selectedId === member.id;
           const showCorrect = isSelected && result === "correct";
           const showWrong = isSelected && result === "wrong";
@@ -79,6 +92,43 @@ export default function BtsGameCard({ content }) {
           );
         })}
       </div>
+
+      <AnimatePresence>
+        {result === "correct" && correctMember && (
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.9 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 18, delay: 0.15 }}
+            style={{ marginTop: "16px", textAlign: "center" }}
+          >
+            <img
+              src={`/photos/bts/${correctMember.id}.jpg`}
+              alt={correctMember.name}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = "/photos/placeholder.svg";
+              }}
+              style={{
+                width: "150px",
+                height: "190px",
+                objectFit: "cover",
+                borderRadius: "10px",
+                border: "2px solid var(--color-goblin-amber)",
+              }}
+            />
+            <p
+              style={{
+                marginTop: "8px",
+                fontFamily: "var(--font-display)",
+                color: "var(--color-goblin-amber)",
+                fontWeight: 700,
+              }}
+            >
+              {correctMember.name}!
+            </p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
