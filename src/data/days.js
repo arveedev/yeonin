@@ -13,11 +13,21 @@ export const DAY_TYPES = [
   "finale",
 ];
 
+const MEMBER_CAPTIONS = {
+  rm: "Joon",
+  jin: "Worldwide Handsome",
+  suga: "Minstradamus",
+  jhope: "Hobi",
+  jimin: "Mochi",
+  v: "Taetae",
+  jungkook: "Kookie",
+};
+
 const pullDayMembers = () =>
   BTS_MEMBERS.map((member) => ({
     ...member,
     photoUrl: `/photos/bts/${member.id}.jpg`,
-    caption: `[Add a caption for ${member.name} here.]`,
+    caption: MEMBER_CAPTIONS[member.id],
   }));
 
 export const DAYS = [
@@ -123,9 +133,9 @@ export const DAYS = [
   },
   {
     date: "2026-09-01",
-    type: "photocard-pull",
-    title: "photocard pull",
-    content: { members: pullDayMembers() },
+    type: "bts-game",
+    title: "From the Song, Body to Body, guess who sang this lyrics",
+    content: { clue: "B-T-uh, from everywhere to Korea, Put away the guns, knives, and keyboards, Life is short, empty your hatred, It's bigger in real life, Why bother caring about pride or saving face, put it down, hey man, Hop in, Come a little closer, skin to skin", correctMemberId: "suga" },
   },
   {
     date: "2026-09-02",
@@ -157,9 +167,9 @@ export const DAYS = [
   },
   {
     date: "2026-09-06",
-    type: "bts-game",
-    title: "From the Song, Body to Body, guess who sang this lyrics",
-    content: { clue: "B-T-uh, from everywhere to Korea, Put away the guns, knives, and keyboards, Life is short, empty your hatred, It's bigger in real life, Why bother caring about pride or saving face, put it down, hey man, Hop in, Come a little closer, skin to skin", correctMemberId: "suga" },
+    type: "photocard-pull",
+    title: "photocard pull",
+    content: { members: pullDayMembers() },
   },
   {
     date: "2026-09-07",

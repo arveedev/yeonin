@@ -7,12 +7,14 @@ function pseudoRandom(seed) {
   return x - Math.floor(x);
 }
 
+// Clustered toward the right/bottom so the field reads as growing up behind
+// the couple illustration, rather than spanning the full width evenly.
 function buildFlowers(count, seedOffset) {
   return Array.from({ length: count }, (_, i) => {
     const seed = i + seedOffset;
-    const leftPercent = pseudoRandom(seed + 1) * 100;
-    const stemHeight = 18 + pseudoRandom(seed + 50) * 26;
-    const scale = 0.7 + pseudoRandom(seed + 100) * 0.5;
+    const leftPercent = 30 + pseudoRandom(seed + 1) * 70;
+    const stemHeight = 12 + pseudoRandom(seed + 50) * 18;
+    const scale = 0.6 + pseudoRandom(seed + 100) * 0.4;
     const tint = pseudoRandom(seed + 200) > 0.62 ? "#e79bb0" : "#f6f2ea";
     const delay = pseudoRandom(seed + 300) * 1.6;
     return { id: seed, leftPercent, stemHeight, scale, tint, delay };
@@ -96,6 +98,7 @@ export default function Finale({ days, onBack }) {
   const [seaRevealed, setSeaRevealed] = useState(false);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     confetti({ particleCount: 150, spread: 100, colors: ["#a970d8", "#f2b25c", "#b6342c"] });
     const flyTimer = setTimeout(() => setFlowersFlying(true), 2600);
     const seaTimer = setTimeout(() => setSeaRevealed(true), 2800);
@@ -153,7 +156,7 @@ export default function Finale({ days, onBack }) {
           overflow stays visible so the flying flowers are seen traveling well past the band. */}
       <div
         aria-hidden="true"
-        style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "55vh", overflow: "visible", zIndex: 1 }}
+        style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "68vh", overflow: "visible", zIndex: 1 }}
       >
         <motion.div
           initial={{ opacity: 0 }}
@@ -231,7 +234,7 @@ export default function Finale({ days, onBack }) {
           transition={{ delay: contentStartDelay, duration: 1 }}
           style={{ textAlign: "center" }}
         >
-          happy birthday, Yeon-in
+          {finaleDay?.title ?? "happy birthday, Yeon-in"}
         </motion.h1>
 
         <motion.div

@@ -44,6 +44,8 @@ export default function DayCard({ day, onClose }) {
         padding: "28px 20px 20px",
         maxWidth: "360px",
         width: "100%",
+        maxHeight: "85vh",
+        overflowY: "auto",
       }}
     >
       <button

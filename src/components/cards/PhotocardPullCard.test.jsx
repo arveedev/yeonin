@@ -24,13 +24,14 @@ test("all members render as locked slots before any pull", () => {
   expect(screen.getAllByText("???")).toHaveLength(7);
 });
 
-test("pulling once reveals exactly one member, not all of them", async () => {
+test("pulling reveals exactly 2 members, not all of them, and the button then disappears", async () => {
   const user = userEvent.setup();
   render(<PhotocardPullCard content={{ members }} />);
-  await user.click(screen.getByRole("button", { name: /pull a card/i }));
+  await user.click(screen.getByRole("button", { name: /pull 2 cards/i }));
   const revealedNames = members.filter((m) => screen.queryByText(m.name));
-  expect(revealedNames).toHaveLength(1);
-  expect(screen.getAllByText("???")).toHaveLength(6);
+  expect(revealedNames).toHaveLength(2);
+  expect(screen.getAllByText("???")).toHaveLength(5);
+  expect(screen.queryByRole("button", { name: /pull/i })).not.toBeInTheDocument();
 });
 
 test("a member already unlocked via the BTS game shows up revealed from the start", () => {
@@ -40,11 +41,23 @@ test("a member already unlocked via the BTS game shows up revealed from the star
   expect(screen.getAllByText("???")).toHaveLength(6);
 });
 
-test("once all members are collected, the button shows a completion state", async () => {
+test("no pull button renders once all members are already collected", () => {
   window.localStorage.setItem(
     "yeonin-bts-collection",
     JSON.stringify(members.map((m) => m.id))
   );
   render(<PhotocardPullCard content={{ members }} />);
-  expect(screen.getByRole("button", { name: /collected them all/i })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: /pull/i })).not.toBeInTheDocument();
+});
+
+test("never pulls a member reserved as a BTS-game answer (e.g. Jimin)", async () => {
+  const user = userEvent.setup();
+  const reservedAndOne = [
+    { id: "jimin", name: "Jimin", photoUrl: "/photos/bts/jimin.jpg", caption: "c" },
+    { id: "rm", name: "RM", photoUrl: "/photos/bts/rm.jpg", caption: "c" },
+  ];
+  render(<PhotocardPullCard content={{ members: reservedAndOne }} />);
+  await user.click(screen.getByRole("button", { name: /pull 1 card/i }));
+  expect(screen.queryByText("Jimin")).not.toBeInTheDocument();
+  expect(screen.getByText("RM")).toBeInTheDocument();
 });
