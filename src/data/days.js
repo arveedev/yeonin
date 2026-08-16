@@ -24,8 +24,8 @@ export const DAYS = [
   {
     date: "2026-08-16",
     type: "opening-scene",
-    title: "our beginning",
-    content: { message: "[Write the opening scene intro — how this all began.]" },
+    title: "Your Light is My Map of the Soul:",
+    content: { message: "Like a melody that anchors the soul through the darkest nights, you are the harmony in my life's soundtrack. In a world full of noise, loving you feels like hearing the softest" },
   },
   {
     date: "2026-08-17",

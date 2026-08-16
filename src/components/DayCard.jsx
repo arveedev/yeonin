@@ -26,6 +26,7 @@ export default function DayCard({ day, onClose }) {
 
   return (
     <motion.div
+      onClick={(event) => event.stopPropagation()}
       initial={{ opacity: 0, rotate: -10, scale: 0.6, y: 60 }}
       animate={{ opacity: 1, rotate: 0, scale: 1, y: 0 }}
       exit={{
@@ -38,12 +39,11 @@ export default function DayCard({ day, onClose }) {
       transition={{ type: "spring", stiffness: 260, damping: 18 }}
       style={{
         position: "relative",
-        zIndex: 2,
-        background: "rgba(20, 10, 30, 0.9)",
+        background: "rgba(20, 10, 30, 0.94)",
         borderRadius: "16px",
-        padding: "20px",
+        padding: "28px 20px 20px",
         maxWidth: "360px",
-        margin: "40px auto",
+        width: "100%",
       }}
     >
       <button
@@ -52,18 +52,41 @@ export default function DayCard({ day, onClose }) {
         onClick={onClose}
         style={{
           position: "absolute",
-          top: "12px",
-          right: "12px",
-          background: "transparent",
+          top: "10px",
+          right: "10px",
+          width: "30px",
+          height: "30px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          background: "rgba(255, 255, 255, 0.1)",
           border: "none",
+          borderRadius: "50%",
           color: "var(--color-text-light)",
-          fontSize: "18px",
+          fontSize: "16px",
+          lineHeight: 1,
+          cursor: "pointer",
         }}
       >
-        close
+        ×
       </button>
-      <h2 style={{ marginTop: 0 }}>{day.title}</h2>
-      {ContentComponent ? <ContentComponent content={day.content} /> : null}
+
+      <motion.h2
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.5 }}
+        style={{ marginTop: 0, paddingRight: "36px" }}
+      >
+        {day.title}
+      </motion.h2>
+
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.32, duration: 0.6 }}
+      >
+        {ContentComponent ? <ContentComponent content={day.content} /> : null}
+      </motion.div>
     </motion.div>
   );
 }

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import "./styles/theme.css";
 import ParticleField from "./components/ParticleField";
 import HeartPath from "./components/HeartPath";
@@ -40,7 +40,27 @@ export default function App() {
 
       <AnimatePresence>
         {selectedDay && !isFinale && (
-          <DayCard key={selectedDay.date} day={selectedDay} onClose={() => setSelectedDate(null)} />
+          <motion.div
+            key="day-card-backdrop"
+            data-testid="day-card-backdrop"
+            onClick={() => setSelectedDate(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 2,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "24px",
+              background: "rgba(10, 5, 15, 0.55)",
+            }}
+          >
+            <DayCard day={selectedDay} onClose={() => setSelectedDate(null)} />
+          </motion.div>
         )}
       </AnimatePresence>
 

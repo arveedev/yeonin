@@ -3,8 +3,9 @@ import { isDateUnlocked } from "../lib/dateUtils";
 
 const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
 const ROW_HEIGHT = 48; // px — compact fixed row height, so the trail covers 27 days without excess scrolling
-const MAX_OFFSET_PERCENT = 40; // widest the path is ever allowed to swing, still safely inside the padded container
+const MAX_OFFSET_PERCENT = 42; // widest the path is ever allowed to swing, still safely inside the padded container
 const CONTENT_MAX_WIDTH = 440; // caps the column so percentage-based swings stay meaningfully wide on any screen
+const WAVE_CYCLES = 3.4; // how many full S-bends the ribbon makes over all 27 days
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
@@ -57,19 +58,20 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
   const finaleDay = days[days.length - 1];
   const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
 
-  // Independent random jitter per day, only lightly blended with its
-  // immediate neighbors — the Catmull-Rom curve below already smooths the
-  // corners, so this just keeps consecutive points from being unrelated
-  // without crushing the swing amplitude the way heavier averaging would.
+  // A dominant traveling sine wave carries the path through several full
+  // S-bends — a genuinely flowing ribbon, not a wandering line — with a
+  // lighter layer of per-day randomness on top so it never reads as a
+  // perfectly mechanical, identical-every-loop curve.
   const jitter = days.map((_, index) => pseudoRandom(index * 17.233 + 5) * 2 - 1);
-  const offsetsPercent = jitter.map((value, index) => {
-    const prev = jitter[index - 1] ?? value;
-    const next = jitter[index + 1] ?? value;
-    const blended = (prev + value * 2 + next) / 4; // roughly -1..1
-    // Push mid-range values outward so swings cluster toward wider rather
-    // than bunching up near the center of the path.
-    const reshaped = Math.sign(blended) * Math.sqrt(Math.abs(blended));
-    return reshaped * MAX_OFFSET_PERCENT * widthEnvelope(index);
+  const lastIndex = Math.max(days.length - 1, 1);
+  const offsetsPercent = days.map((_, index) => {
+    const t = index / lastIndex;
+    const wave = Math.sin(t * Math.PI * 2 * WAVE_CYCLES + 0.6);
+    const prev = jitter[index - 1] ?? jitter[index];
+    const next = jitter[index + 1] ?? jitter[index];
+    const noise = (prev + jitter[index] * 2 + next) / 4; // roughly -1..1, gentle organic wobble
+    const combined = wave * 0.8 + noise * 0.2;
+    return combined * MAX_OFFSET_PERCENT * widthEnvelope(index);
   });
 
   const totalHeight = days.length * ROW_HEIGHT;
