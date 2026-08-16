@@ -18,6 +18,8 @@ export default function Finale({ days }) {
   }, []);
 
   const letter = assembleLetter(days);
+  const finaleDay = days.find((d) => d.type === "finale");
+  const closingParagraphs = finaleDay?.content?.closingParagraphs ?? [];
 
   return (
     <div
@@ -47,6 +49,29 @@ export default function Finale({ days }) {
       >
         {letter}
       </motion.p>
+
+      {closingParagraphs.length > 0 && (
+        <div
+          data-testid="closing-message"
+          style={{
+            maxWidth: "320px",
+            margin: "28px auto 0",
+            fontFamily: "var(--font-display)",
+          }}
+        >
+          {closingParagraphs.map((paragraph, index) => (
+            <motion.p
+              key={index}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 2.2 + index * 0.5, duration: 0.8 }}
+              style={{ margin: "10px 0", lineHeight: 1.6 }}
+            >
+              {paragraph}
+            </motion.p>
+          ))}
+        </div>
+      )}
 
       <div style={{ marginTop: "32px", textAlign: "left", maxWidth: "320px", marginInline: "auto" }}>
         <h3>26 days, together</h3>

@@ -24,7 +24,12 @@ const days = [
     title: "one more day",
     content: { fragmentText: "the final part.", countdownTarget: "2026-08-20T00:00:00" },
   },
-  { date: "2026-08-20", type: "finale", title: "happy birthday, Yeon-in", content: {} },
+  {
+    date: "2026-08-20",
+    type: "finale",
+    title: "happy birthday, Yeon-in",
+    content: { closingParagraphs: ["a closing paragraph.", "forever yours,", "— love"] },
+  },
 ];
 
 test("assembles the full letter from fragments in order", () => {
@@ -43,4 +48,12 @@ test("renders the recap list of every day", () => {
 test("renders the birthday heading", () => {
   render(<Finale days={days} />);
   expect(screen.getByText(/happy birthday, yeon-in/i)).toBeInTheDocument();
+});
+
+test("renders the closing message paragraphs from the finale day's content", () => {
+  render(<Finale days={days} />);
+  const closing = screen.getByTestId("closing-message");
+  expect(closing).toHaveTextContent("a closing paragraph.");
+  expect(closing).toHaveTextContent("forever yours,");
+  expect(closing).toHaveTextContent("— love");
 });

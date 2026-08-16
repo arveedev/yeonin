@@ -31,7 +31,7 @@ export const DAYS = [
     date: "2026-08-17",
     type: "letter-fragment",
     title: "letter fragment 1",
-    content: { fragmentNumber: 1, text: "[Write fragment 1 here.]" },
+    content: { fragmentNumber: 1, text: "If my life before you was like the centuries-long, solitary wandering of the Goblin—waiting through endless gray mists, watching the seasons bleed together in quiet longing—then you were the sudden, breathtaking arrival that changed the weather of my soul." },
   },
   {
     date: "2026-08-18",
@@ -55,7 +55,7 @@ export const DAYS = [
     date: "2026-08-21",
     type: "letter-fragment",
     title: "letter fragment 2",
-    content: { fragmentNumber: 2, text: "[Write fragment 2 here.]" },
+    content: { fragmentNumber: 2, text: "Like the poetry of Kim Shin and Ji Eun-tak, every moment I spend with you is dazzling. As the saying goes: Because the weather was good, because the weather was bad, and because the weather was good enough. Every day was beautiful. You are my first snow, the magic that summoned a warmth I never knew I was allowed to feel." },
   },
   {
     date: "2026-08-22",
@@ -83,7 +83,7 @@ export const DAYS = [
     date: "2026-08-25",
     type: "letter-fragment",
     title: "letter fragment 3",
-    content: { fragmentNumber: 3, text: "[Write fragment 3 here.]" },
+    content: { fragmentNumber: 3, text: "You are my Spring Day after a long, freezing winter—the gentle melody that thaws the frost and brings life back to a dormant world. Whenever the weight of the past tries to linger, I think of how BTS sings in Magic Shop, reminding us to take off our heavy gear and find the galaxy stored inside our hearts." },
   },
   {
     date: "2026-08-26",
@@ -101,7 +101,7 @@ export const DAYS = [
     date: "2026-08-28",
     type: "letter-fragment",
     title: "letter fragment 4",
-    content: { fragmentNumber: 4, text: "[Write fragment 4 here — the halfway point.]" },
+    content: { fragmentNumber: 4, text: "My Yeon-in, I want to gently ask you to leave your negativities and overthinking behind on this birthday. Let go of the heavy loops of doubt, the what-ifs, and the quiet anxieties that try to steal your peace." },
   },
   {
     date: "2026-08-29",
@@ -119,7 +119,7 @@ export const DAYS = [
     date: "2026-08-31",
     type: "letter-fragment",
     title: "letter fragment 5",
-    content: { fragmentNumber: 5, text: "[Write fragment 5 here.]" },
+    content: { fragmentNumber: 5, text: "Start living life trusting that God has a better plan always, orchestrating details we cannot yet see for our highest good. Choose positivity, not because life is always easy, but because your spirit is too bright to be dimmed by tomorrow's worries." },
   },
   {
     date: "2026-09-01",
@@ -137,7 +137,7 @@ export const DAYS = [
     date: "2026-09-03",
     type: "letter-fragment",
     title: "letter fragment 6",
-    content: { fragmentNumber: 6, text: "[Write fragment 6 here.]" },
+    content: { fragmentNumber: 6, text: "In a universe full of noise, you are the harmony of Mikrokosmos—my anchor, my Boy With Luv who turns the ordinary rhythm of days into something electric, joyful, and sacred. Whenever fear tries to creep in, remember that you are deeply cherished, fiercely protected, and infinitely loved, just as you are." },
   },
   {
     date: "2026-09-04",
@@ -165,7 +165,7 @@ export const DAYS = [
     date: "2026-09-07",
     type: "letter-fragment",
     title: "letter fragment 7",
-    content: { fragmentNumber: 7, text: "[Write fragment 7 here.]" },
+    content: { fragmentNumber: 7, text: "Thank you for calling me LOVE, and for being the absolute light of my life. May this year bring you a lighter heart, unshakeable faith, and the peace of knowing that whatever comes, we face it together." },
   },
   {
     date: "2026-09-08",
@@ -182,9 +182,9 @@ export const DAYS = [
   {
     date: "2026-09-10",
     type: "final-countdown",
-    title: "one more day",
+    title: "My Yeon-in,",
     content: {
-      fragmentText: "[Write the final line before the finale.]",
+      fragmentText: "On this day that celebrates your birth, I find myself looking at you and marveling at the simple, miraculous truth of our timeline. You are not my first, but in the quiet, absolute sanctuary of my heart, you are my last and my everything.",
       countdownTarget: "2026-09-11T00:00:00",
     },
   },
@@ -192,6 +192,12 @@ export const DAYS = [
     date: "2026-09-11",
     type: "finale",
     title: "happy birthday, Yeon-in",
-    content: {},
+    content: {
+      closingParagraphs: [
+        "Happy Birthday, my Yeon-in. Today, and for all the days to come, you are my last, my everything, and my home.",
+        "Forever and always yours,",
+        "— Love",
+      ],
+    },
   },
 ];
