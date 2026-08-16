@@ -17,29 +17,33 @@ function buildFlowers(count, seedOffset) {
     const scale = 0.6 + pseudoRandom(seed + 100) * 0.4;
     const tint = pseudoRandom(seed + 200) > 0.62 ? "#e79bb0" : "#f6f2ea";
     const delay = pseudoRandom(seed + 300) * 1.6;
-    return { id: seed, leftPercent, stemHeight, scale, tint, delay };
+    const sway = 3 + pseudoRandom(seed + 400) * 5;
+    const swayDuration = 2.5 + pseudoRandom(seed + 500) * 2.5;
+    return { id: seed, leftPercent, stemHeight, scale, tint, delay, sway, swayDuration };
   });
 }
 
 const BUCKWHEAT_BACK = buildFlowers(36, 5000);
 const BUCKWHEAT_FRONT = buildFlowers(14, 6000);
 
-function FlowerCluster({ leftPercent, stemHeight, scale, tint, delay, blurred, flying }) {
+function FlowerCluster({ leftPercent, stemHeight, scale, tint, delay, blurred, sway, swayDuration }) {
   const blossomSize = 6 * scale;
   return (
     <motion.div
       aria-hidden="true"
-      initial={{ opacity: 0, scaleY: 0.4, y: 8 }}
-      animate={
-        flying
-          ? { opacity: 0, y: -440, scale: scale * 1.3, rotate: leftPercent > 50 ? 45 : -45 }
-          : { opacity: blurred ? 0.6 : 1, scaleY: 1, y: 0 }
-      }
-      transition={
-        flying
-          ? { delay: delay * 0.15, duration: 1.7, ease: "easeOut" }
-          : { delay, duration: 0.6, ease: "easeOut" }
-      }
+      initial={{ opacity: 0, scaleY: 0.4, y: 8, rotate: 0 }}
+      animate={{
+        opacity: blurred ? 0.6 : 1,
+        scaleY: 1,
+        y: 0,
+        rotate: [0, sway, -sway, 0],
+      }}
+      transition={{
+        opacity: { delay, duration: 0.6, ease: "easeOut" },
+        scaleY: { delay, duration: 0.6, ease: "easeOut" },
+        y: { delay, duration: 0.6, ease: "easeOut" },
+        rotate: { delay: delay + 0.6, duration: swayDuration, repeat: Infinity, ease: "easeInOut" },
+      }}
       style={{
         position: "absolute",
         left: `${leftPercent}%`,
@@ -48,7 +52,7 @@ function FlowerCluster({ leftPercent, stemHeight, scale, tint, delay, blurred, f
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        filter: blurred && !flying ? "blur(1.5px)" : "none",
+        filter: blurred ? "blur(1.5px)" : "none",
       }}
     >
       <div style={{ display: "flex", gap: "2px" }}>
@@ -82,6 +86,20 @@ const WAVE_PATH_B =
   "M0,20 C60,45 140,5 220,25 C300,45 380,5 460,25 C540,45 620,5 700,25 C740,35 780,15 800,20 L800,60 L0,60 Z";
 const WAVE_PATH_C =
   "M0,35 C80,15 160,45 240,20 C320,0 400,40 480,25 C560,10 640,45 720,25 C760,15 780,30 800,25 L800,60 L0,60 Z";
+const WAVE_PATH_D =
+  "M0,15 C40,40 120,0 180,20 C260,45 320,5 400,25 C480,45 540,5 620,20 C700,40 760,10 800,15 L800,60 L0,60 Z";
+const WAVE_PATH_E =
+  "M0,40 C70,20 130,50 210,30 C290,10 350,45 430,28 C510,12 580,42 660,28 C730,16 770,32 800,30 L800,60 L0,60 Z";
+
+// Five layers, alternating direction and each at a different speed/opacity,
+// for real parallax depth instead of two waves moving in lockstep.
+const WAVE_LAYERS = [
+  { color: "#6fb2c0", duration: 5, opacity: 0.3, bottom: "38%", height: "22px", path: WAVE_PATH_D, reverse: false },
+  { color: "#4a92a3", duration: 7, opacity: 0.42, bottom: "34%", height: "28px", path: WAVE_PATH_C, reverse: true },
+  { color: "#3e7686", duration: 9, opacity: 0.55, bottom: "29%", height: "36px", path: WAVE_PATH_A, reverse: false },
+  { color: "#336679", duration: 12, opacity: 0.68, bottom: "24%", height: "42px", path: WAVE_PATH_E, reverse: true },
+  { color: "#2c5768", duration: 16, opacity: 0.85, bottom: "18%", height: "50px", path: WAVE_PATH_B, reverse: false },
+];
 
 function assembleFragments(days) {
   const fragments = days
@@ -94,23 +112,18 @@ function assembleFragments(days) {
 }
 
 export default function Finale({ days, onBack }) {
-  const [flowersFlying, setFlowersFlying] = useState(false);
   const [seaRevealed, setSeaRevealed] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
     confetti({ particleCount: 150, spread: 100, colors: ["#a970d8", "#f2b25c", "#b6342c"] });
-    const flyTimer = setTimeout(() => setFlowersFlying(true), 2600);
-    const seaTimer = setTimeout(() => setSeaRevealed(true), 2800);
-    return () => {
-      clearTimeout(flyTimer);
-      clearTimeout(seaTimer);
-    };
+    const seaTimer = setTimeout(() => setSeaRevealed(true), 1600);
+    return () => clearTimeout(seaTimer);
   }, []);
 
-  // The buckwheat-bloom -> fly-up -> sea reveal spectacle plays out first;
-  // the heading and letter only start appearing once it has mostly settled.
-  const contentStartDelay = 4.6;
+  // The door opens and the sea/buckwheat scene settles in first; the
+  // heading and letter start appearing shortly after.
+  const contentStartDelay = 2.4;
 
   const fragments = assembleFragments(days);
   const finaleDay = days.find((d) => d.type === "finale");
@@ -152,8 +165,8 @@ export default function Finale({ days, onBack }) {
         }}
       />
 
-      {/* fixed bottom stage: buckwheat field blooming, then flying up to reveal the sea.
-          overflow stays visible so the flying flowers are seen traveling well past the band. */}
+      {/* fixed bottom stage: the sea sits furthest back, the buckwheat field
+          stays permanently visible in front of it at the very bottom, swaying. */}
       <div
         aria-hidden="true"
         style={{ position: "fixed", left: 0, right: 0, bottom: 0, height: "68vh", overflow: "visible", zIndex: 1 }}
@@ -168,18 +181,13 @@ export default function Finale({ days, onBack }) {
             background: "linear-gradient(180deg, #cfe4e6 0%, #a9c9d1 35%, #5f8f9c 55%, #2f5c6b 70%)",
           }}
         />
-        {seaRevealed && (
-          <>
-            <OceanWave color="#4a92a3" duration={6} opacity={0.4} bottom="33%" height="30px" path={WAVE_PATH_C} reverse />
-            <OceanWave color="#3e7686" duration={9} opacity={0.55} bottom="30%" height="40px" path={WAVE_PATH_A} />
-            <OceanWave color="#2c5768" duration={13} opacity={0.8} bottom="25%" height="46px" path={WAVE_PATH_B} reverse />
-          </>
-        )}
+        {seaRevealed &&
+          WAVE_LAYERS.map((wave, index) => <OceanWave key={index} {...wave} />)}
         {BUCKWHEAT_BACK.map((f) => (
-          <FlowerCluster key={f.id} {...f} blurred flying={flowersFlying} />
+          <FlowerCluster key={f.id} {...f} blurred />
         ))}
         {BUCKWHEAT_FRONT.map((f) => (
-          <FlowerCluster key={f.id} {...f} flying={flowersFlying} />
+          <FlowerCluster key={f.id} {...f} />
         ))}
       </div>
 

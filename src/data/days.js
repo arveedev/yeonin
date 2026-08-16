@@ -80,7 +80,7 @@ export const DAYS = [
   {
     date: "2026-08-23",
     type: "photocard-pull",
-    title: "Photocard Pull",
+    title: "BTS",
     content: { members: pullDayMembers() },
   },
   {
@@ -168,7 +168,7 @@ export const DAYS = [
   {
     date: "2026-09-06",
     type: "photocard-pull",
-    title: "photocard pull",
+    title: "BTS",
     content: { members: pullDayMembers() },
   },
   {
