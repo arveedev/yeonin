@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import Finale from "./Finale";
@@ -65,4 +65,16 @@ test("clicking back to path calls onBack", async () => {
   render(<Finale days={days} onBack={onBack} />);
   await user.click(screen.getByRole("button", { name: /back to path/i }));
   expect(onBack).toHaveBeenCalled();
+});
+
+test("renders the BTS group photo at the bottom of the letter, and it zooms in/out on tap", async () => {
+  const user = userEvent.setup();
+  render(<Finale days={days} />);
+  expect(screen.queryByTestId("group-photo-zoom-overlay")).not.toBeInTheDocument();
+  await user.click(screen.getByAltText("BTS group birthday photo"));
+  expect(screen.getByTestId("group-photo-zoom-overlay")).toBeInTheDocument();
+  await user.click(screen.getByTestId("group-photo-zoom-overlay"));
+  await waitFor(() => {
+    expect(screen.queryByTestId("group-photo-zoom-overlay")).not.toBeInTheDocument();
+  });
 });

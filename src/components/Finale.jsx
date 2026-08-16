@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import confetti from "canvas-confetti";
 
 function pseudoRandom(seed) {
@@ -113,6 +113,7 @@ function assembleFragments(days) {
 
 export default function Finale({ days, onBack }) {
   const [seaRevealed, setSeaRevealed] = useState(false);
+  const [groupPhotoZoomed, setGroupPhotoZoomed] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -309,8 +310,72 @@ export default function Finale({ days, onBack }) {
               ))}
             </div>
           )}
+
+          <motion.img
+            src="/illustrations/bts-group-birthday.jpg"
+            alt="BTS group birthday photo"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/photos/placeholder.svg";
+            }}
+            onClick={() => setGroupPhotoZoomed(true)}
+            whileTap={{ scale: 0.97 }}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              delay: contentStartDelay + 0.8 + fragments.length * 0.5 + closingParagraphs.length * 0.5 + 1.2,
+              duration: 0.8,
+            }}
+            style={{
+              display: "block",
+              width: "100%",
+              cursor: "pointer",
+              borderTop: "1px solid rgba(182, 52, 44, 0.4)",
+            }}
+          />
         </motion.div>
       </div>
+
+      <AnimatePresence>
+        {groupPhotoZoomed && (
+          <motion.div
+            key="group-photo-zoom"
+            data-testid="group-photo-zoom-overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={() => setGroupPhotoZoomed(false)}
+            style={{
+              position: "fixed",
+              inset: 0,
+              zIndex: 60,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "28px",
+              background: "rgba(5, 2, 8, 0.9)",
+            }}
+          >
+            <motion.img
+              src="/illustrations/bts-group-birthday.jpg"
+              alt="BTS group birthday photo"
+              initial={{ scale: 0.6, opacity: 0, rotate: -4 }}
+              animate={{ scale: 1, opacity: 1, rotate: 0 }}
+              exit={{ scale: 0.6, opacity: 0, rotate: 4 }}
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              onClick={(event) => event.stopPropagation()}
+              style={{
+                maxWidth: "88vw",
+                maxHeight: "80vh",
+                borderRadius: "10px",
+                border: "2px solid var(--color-goblin-amber)",
+                objectFit: "contain",
+              }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
