@@ -2,12 +2,40 @@ import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
 const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
-const ROW_HEIGHT = 64; // px — fixed row height, so the connecting path lines up exactly with each marker
-const MAX_OFFSET_PERCENT = 20; // keeps every marker safely inside the padded container, never clipped off-screen
+const ROW_HEIGHT = 48; // px — compact fixed row height, so the trail covers 27 days without excess scrolling
+const MAX_OFFSET_PERCENT = 38; // widest the path is ever allowed to swing, still safely inside the padded container
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
   return x - Math.floor(x);
+}
+
+// A slow, irregular envelope (two overlaid sine waves at different
+// frequencies/phases) so the path's width varies as it goes — some
+// stretches swing wide, others stay narrow — instead of one constant amplitude.
+function widthEnvelope(index) {
+  const slow = Math.sin(index * 0.35 + 1.3) * 0.5 + 0.5;
+  const ripple = Math.sin(index * 0.9 + 4.7) * 0.5 + 0.5;
+  return 0.25 + 0.75 * (slow * 0.7 + ripple * 0.3);
+}
+
+// Catmull-Rom to cubic-bezier conversion, so the path is one continuous
+// curve through every marker with no sharp corners at the joins.
+function smoothPathD(points) {
+  if (points.length < 2) return "";
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[i - 1] ?? points[i];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2] ?? p2;
+    const c1x = p1.x + (p2.x - p0.x) / 6;
+    const c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6;
+    const c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`;
+  }
+  return d;
 }
 
 function daysUntil(fromDateStr, toDateStr) {
@@ -39,13 +67,15 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
     const next = jitter[index + 1] ?? value;
     const next2 = jitter[index + 2] ?? value;
     const smoothed = (prev2 + prev * 2 + value * 3 + next * 2 + next2) / 9;
-    return smoothed * MAX_OFFSET_PERCENT;
+    return smoothed * MAX_OFFSET_PERCENT * widthEnvelope(index);
   });
 
   const totalHeight = days.length * ROW_HEIGHT;
-  const pathD = offsetsPercent
-    .map((pct, index) => `${index === 0 ? "M" : "L"} ${50 + pct} ${index * ROW_HEIGHT + ROW_HEIGHT / 2}`)
-    .join(" ");
+  const pathPoints = offsetsPercent.map((pct, index) => ({
+    x: 50 + pct,
+    y: index * ROW_HEIGHT + ROW_HEIGHT / 2,
+  }));
+  const pathD = smoothPathD(pathPoints);
 
   return (
     <div style={{ position: "relative", padding: "24px 16px", zIndex: 1 }}>
@@ -97,7 +127,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
           const isSignificant = isFinale || SIGNIFICANT_TYPES.includes(day.type);
           const leftPercent = 50 + offsetsPercent[index];
           const showSparkle = unlocked && !isOpened(day.date);
-          const size = isFinale ? 60 : isSignificant ? 52 : 38;
+          const size = isFinale ? 54 : isSignificant ? 46 : 34;
           const badgeOffset = size / 2 + 10;
 
           return (
