@@ -89,6 +89,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         margin: "0 auto",
         padding: "24px 16px",
         zIndex: 1,
+        pointerEvents: "none",
       }}
     >
       {countdownNumber !== null && (
@@ -114,7 +115,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         </div>
       )}
 
-      <div style={{ position: "relative", height: totalHeight }}>
+      <div style={{ position: "relative", height: totalHeight, pointerEvents: "none" }}>
         <svg
           aria-hidden="true"
           viewBox={`0 0 100 ${totalHeight}`}
@@ -154,6 +155,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
                 display: "flex",
                 alignItems: "center",
                 zIndex: 1,
+                pointerEvents: "none",
               }}
             >
               {showSparkle && (
@@ -180,6 +182,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
                 style={{
                   width: size,
                   height: size,
+                  pointerEvents: "auto",
                   border: "none",
                   borderRadius: isSignificant ? 0 : "50%",
                   display: "flex",

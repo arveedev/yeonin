@@ -8,6 +8,12 @@ const GLYPHS = [HEART, MAPLE_LEAF, "✨", "❀", "\u{1F9E3}", "\u{1F5E1}\u{FE0F}
 
 const MAPLE_LEAF_QUOTE =
   "If you catch a falling maple leaf, you'll fall in love with the person you're walking with.";
+const MAPLE_LEAF_QUOTE_CHARS = Array.from(MAPLE_LEAF_QUOTE);
+const REVEAL_STAGGER_MS = 35;
+const REVEAL_CHAR_DURATION_MS = 700;
+const READ_BUFFER_MS = 3500;
+const QUOTE_DISPLAY_MS =
+  MAPLE_LEAF_QUOTE_CHARS.length * REVEAL_STAGGER_MS + REVEAL_CHAR_DURATION_MS + READ_BUFFER_MS;
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
@@ -81,7 +87,7 @@ export default function ParticleField({ count = 18 }) {
 
   useEffect(() => {
     if (!showQuote) return undefined;
-    const timer = setTimeout(() => setShowQuote(false), 4500);
+    const timer = setTimeout(() => setShowQuote(false), QUOTE_DISPLAY_MS);
     return () => clearTimeout(timer);
   }, [showQuote]);
 
@@ -114,31 +120,44 @@ export default function ParticleField({ count = 18 }) {
         {showQuote && (
           <motion.div
             key="maple-leaf-quote"
-            initial={{ opacity: 0, y: 12, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.95 }}
-            transition={{ duration: 0.4 }}
+            data-testid="maple-leaf-quote"
+            exit={{ opacity: 0, transition: { duration: 0.6 } }}
             style={{
               position: "fixed",
               left: "50%",
-              top: "50%",
-              transform: "translate(-50%, -50%)",
+              top: "14%",
+              transform: "translateX(-50%)",
               zIndex: 6,
-              width: "min(88vw, 320px)",
+              width: "min(90vw, 340px)",
               textAlign: "center",
-              padding: "22px 24px",
-              borderRadius: "14px",
-              background: "#150b1f",
-              boxShadow: "0 12px 40px rgba(0, 0, 0, 0.55)",
-              border: "1px solid rgba(169, 112, 216, 0.5)",
-              color: "#ffffff",
+              pointerEvents: "none",
               fontFamily: "var(--font-display)",
               fontWeight: 700,
-              fontSize: "17px",
-              lineHeight: 1.6,
+              fontSize: "19px",
+              lineHeight: 1.7,
+              color: "#ffffff",
+              textShadow: "0 2px 12px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7)",
             }}
           >
-            {MAPLE_LEAF_QUOTE}
+            {MAPLE_LEAF_QUOTE_CHARS.map((char, index) =>
+              char === " " ? (
+                <span key={index}> </span>
+              ) : (
+                <motion.span
+                  key={index}
+                  initial={{ opacity: 0, filter: "blur(10px)", y: 10 }}
+                  animate={{ opacity: 1, filter: "blur(0px)", y: 0 }}
+                  transition={{
+                    delay: (index * REVEAL_STAGGER_MS) / 1000,
+                    duration: REVEAL_CHAR_DURATION_MS / 1000,
+                    ease: "easeOut",
+                  }}
+                  style={{ display: "inline-block" }}
+                >
+                  {char}
+                </motion.span>
+              )
+            )}
           </motion.div>
         )}
       </AnimatePresence>

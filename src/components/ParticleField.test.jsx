@@ -19,11 +19,10 @@ test("tapping a falling maple leaf reveals the catch-a-leaf quote", async () => 
   const user = userEvent.setup();
   render(<ParticleField count={3} />);
   const mapleLeaf = screen.getByRole("button", { name: /catch a falling maple leaf/i });
-  expect(
-    screen.queryByText(/if you catch a falling maple leaf, you'll fall in love/i)
-  ).not.toBeInTheDocument();
+  expect(screen.queryByTestId("maple-leaf-quote")).not.toBeInTheDocument();
   await user.click(mapleLeaf);
-  expect(
-    screen.getByText(/if you catch a falling maple leaf, you'll fall in love/i)
-  ).toBeInTheDocument();
+  const quote = screen.getByTestId("maple-leaf-quote");
+  expect(quote).toHaveTextContent(
+    "If you catch a falling maple leaf, you'll fall in love with the person you're walking with."
+  );
 });
