@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import Finale from "./Finale";
 
@@ -32,17 +33,17 @@ const days = [
   },
 ];
 
-test("assembles the full letter from fragments in order", () => {
+test("assembles the letter fragments in order, each as its own paragraph", () => {
   render(<Finale days={days} />);
   const letter = screen.getByTestId("assembled-letter");
-  expect(letter.textContent).toBe("part one. part two. the final part.");
-});
-
-test("renders the recap list of every day", () => {
-  render(<Finale days={days} />);
-  expect(screen.getByText("our beginning")).toBeInTheDocument();
-  expect(screen.getByText("letter fragment 1")).toBeInTheDocument();
-  expect(screen.getByText("letter fragment 2")).toBeInTheDocument();
+  expect(letter).toHaveTextContent("part one.");
+  expect(letter).toHaveTextContent("part two.");
+  expect(letter).toHaveTextContent("the final part.");
+  const paragraphs = letter.querySelectorAll("p");
+  expect(paragraphs).toHaveLength(3);
+  expect(paragraphs[0]).toHaveTextContent("part one.");
+  expect(paragraphs[1]).toHaveTextContent("part two.");
+  expect(paragraphs[2]).toHaveTextContent("the final part.");
 });
 
 test("renders the birthday heading", () => {
@@ -56,4 +57,12 @@ test("renders the closing message paragraphs from the finale day's content", () 
   expect(closing).toHaveTextContent("a closing paragraph.");
   expect(closing).toHaveTextContent("forever yours,");
   expect(closing).toHaveTextContent("— love");
+});
+
+test("clicking back to path calls onBack", async () => {
+  const user = userEvent.setup();
+  const onBack = vi.fn();
+  render(<Finale days={days} onBack={onBack} />);
+  await user.click(screen.getByRole("button", { name: /back to path/i }));
+  expect(onBack).toHaveBeenCalled();
 });

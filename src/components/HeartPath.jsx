@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
 const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
+const BTS_TYPES = ["bts-game", "photocard-pull"];
 const ROW_HEIGHT = 48; // px — compact fixed row height, so the trail covers 27 days without excess scrolling
 const MAX_OFFSET_PERCENT = 42; // widest the path is ever allowed to swing, still safely inside the padded container
 const CONTENT_MAX_WIDTH = 440; // caps the column so percentage-based swings stay meaningfully wide on any screen
@@ -92,7 +93,7 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         pointerEvents: "none",
       }}
     >
-      {countdownNumber !== null && (
+      {countdownNumber !== null && countdownNumber > 0 && (
         <div
           aria-hidden="true"
           style={{
@@ -137,10 +138,12 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         {days.map((day, index) => {
           const unlocked = isDateUnlocked(day.date, today);
           const isFinale = day.type === "finale";
+          const isBts = BTS_TYPES.includes(day.type);
           const isSignificant = isFinale || SIGNIFICANT_TYPES.includes(day.type);
+          const isHeartShaped = isSignificant || isBts;
           const leftPercent = 50 + offsetsPercent[index];
           const showSparkle = unlocked && !isOpened(day.date);
-          const size = isFinale ? 54 : isSignificant ? 46 : 34;
+          const size = isFinale ? 54 : isHeartShaped ? 44 : 34;
           const badgeOffset = size / 2 + 10;
 
           return (
@@ -184,12 +187,12 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
                   height: size,
                   pointerEvents: "auto",
                   border: "none",
-                  borderRadius: isSignificant ? 0 : "50%",
+                  borderRadius: isHeartShaped ? 0 : "50%",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
                   padding: 0,
-                  background: isSignificant
+                  background: isHeartShaped
                     ? "transparent"
                     : unlocked
                       ? "var(--color-scarf-red)"
@@ -197,12 +200,14 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
                   color: unlocked
                     ? isFinale
                       ? "var(--color-goblin-amber)"
-                      : "var(--color-scarf-red)"
+                      : isBts
+                        ? "var(--color-bts-purple)"
+                        : "var(--color-scarf-red)"
                     : "rgba(255,255,255,0.3)",
                   cursor: unlocked ? "pointer" : "not-allowed",
                 }}
               >
-                {isSignificant ? <HeartIcon size={size} /> : null}
+                {isHeartShaped ? <HeartIcon size={size} /> : null}
               </motion.button>
             </div>
           );

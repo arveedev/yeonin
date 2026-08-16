@@ -59,7 +59,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {selectedDay && isFinale && <Finale days={DAYS} />}
+      {selectedDay && isFinale && <Finale days={DAYS} onBack={() => setSelectedDate(null)} />}
     </main>
   );
 }
