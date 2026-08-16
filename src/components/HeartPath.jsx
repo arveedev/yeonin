@@ -3,7 +3,8 @@ import { isDateUnlocked } from "../lib/dateUtils";
 
 const SIGNIFICANT_TYPES = ["opening-scene", "seashore-milestone", "final-countdown"];
 const ROW_HEIGHT = 48; // px — compact fixed row height, so the trail covers 27 days without excess scrolling
-const MAX_OFFSET_PERCENT = 38; // widest the path is ever allowed to swing, still safely inside the padded container
+const MAX_OFFSET_PERCENT = 40; // widest the path is ever allowed to swing, still safely inside the padded container
+const CONTENT_MAX_WIDTH = 440; // caps the column so percentage-based swings stay meaningfully wide on any screen
 
 function pseudoRandom(seed) {
   const x = Math.sin(seed) * 10000;
@@ -16,7 +17,7 @@ function pseudoRandom(seed) {
 function widthEnvelope(index) {
   const slow = Math.sin(index * 0.35 + 1.3) * 0.5 + 0.5;
   const ripple = Math.sin(index * 0.9 + 4.7) * 0.5 + 0.5;
-  return 0.25 + 0.75 * (slow * 0.7 + ripple * 0.3);
+  return 0.6 + 0.4 * (slow * 0.7 + ripple * 0.3);
 }
 
 // Catmull-Rom to cubic-bezier conversion, so the path is one continuous
@@ -56,18 +57,19 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
   const finaleDay = days[days.length - 1];
   const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
 
-  // Independent random jitter per day, smoothed across a wide neighbor
-  // window so the path bends freely in both directions (no fixed curve or
-  // direction) without turning into disconnected zigzag noise, and capped
-  // to a safe percentage of the container width so nothing clips off-screen.
+  // Independent random jitter per day, only lightly blended with its
+  // immediate neighbors — the Catmull-Rom curve below already smooths the
+  // corners, so this just keeps consecutive points from being unrelated
+  // without crushing the swing amplitude the way heavier averaging would.
   const jitter = days.map((_, index) => pseudoRandom(index * 17.233 + 5) * 2 - 1);
   const offsetsPercent = jitter.map((value, index) => {
-    const prev2 = jitter[index - 2] ?? value;
     const prev = jitter[index - 1] ?? value;
     const next = jitter[index + 1] ?? value;
-    const next2 = jitter[index + 2] ?? value;
-    const smoothed = (prev2 + prev * 2 + value * 3 + next * 2 + next2) / 9;
-    return smoothed * MAX_OFFSET_PERCENT * widthEnvelope(index);
+    const blended = (prev + value * 2 + next) / 4; // roughly -1..1
+    // Push mid-range values outward so swings cluster toward wider rather
+    // than bunching up near the center of the path.
+    const reshaped = Math.sign(blended) * Math.sqrt(Math.abs(blended));
+    return reshaped * MAX_OFFSET_PERCENT * widthEnvelope(index);
   });
 
   const totalHeight = days.length * ROW_HEIGHT;
@@ -78,7 +80,15 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
   const pathD = smoothPathD(pathPoints);
 
   return (
-    <div style={{ position: "relative", padding: "24px 16px", zIndex: 1 }}>
+    <div
+      style={{
+        position: "relative",
+        maxWidth: CONTENT_MAX_WIDTH,
+        margin: "0 auto",
+        padding: "24px 16px",
+        zIndex: 1,
+      }}
+    >
       {countdownNumber !== null && (
         <div
           aria-hidden="true"
