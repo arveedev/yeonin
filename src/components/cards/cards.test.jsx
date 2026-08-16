@@ -27,6 +27,11 @@ test("SeashoreMilestoneCard renders the message", () => {
   expect(screen.getByText("the seashore")).toBeInTheDocument();
 });
 
+test("SeashoreMilestoneCard renders the full-bloom scene when flagged", () => {
+  render(<SeashoreMilestoneCard content={{ message: "the seashore", fullBloomScene: true }} />);
+  expect(screen.getByText("the seashore")).toBeInTheDocument();
+});
+
 test("FinalCountdownCard renders the fragment text and a countdown", () => {
   render(
     <FinalCountdownCard

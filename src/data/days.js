@@ -42,8 +42,8 @@ export const DAYS = [
   {
     date: "2026-08-19",
     type: "memory-photo",
-    title: "a memory",
-    content: { photoUrl: "/photos/memories/day-2026-08-19.jpg", caption: "[Add a one-line memory caption.]" },
+    title: "cherishing every moment",
+    content: { photoUrl: "/photos/memories/day-2026-08-19.jpg", caption: "348" },
   },
   {
     date: "2026-08-20",
@@ -76,8 +76,8 @@ export const DAYS = [
   {
     date: "2026-08-24",
     type: "memory-photo",
-    title: "a memory",
-    content: { photoUrl: "/photos/memories/day-2026-08-24.jpg", caption: "[Add a one-line memory caption.]" },
+    title: "Missing Date Nights",
+    content: { photoUrl: "/photos/memories/day-2026-08-24.jpg", caption: "Cuello de Cocina Date Nights" },
   },
   {
     date: "2026-08-25",
@@ -106,8 +106,8 @@ export const DAYS = [
   {
     date: "2026-08-29",
     type: "memory-photo",
-    title: "a memory",
-    content: { photoUrl: "/photos/memories/day-2026-08-29.jpg", caption: "[Add a one-line memory caption.]" },
+    title: "Bruno",
+    content: { photoUrl: "/photos/memories/day-2026-08-29.jpg", caption: "our First Baby" },
   },
   {
     date: "2026-08-30",
@@ -153,7 +153,10 @@ export const DAYS = [
     date: "2026-09-05",
     type: "seashore-milestone",
     title: "the seashore",
-    content: { message: "[Add the second seashore milestone message — more emotional as her birthday nears.]" },
+    content: {
+      message: "[Add the second seashore milestone message — more emotional as her birthday nears.]",
+      fullBloomScene: true,
+    },
   },
   {
     date: "2026-09-06",
