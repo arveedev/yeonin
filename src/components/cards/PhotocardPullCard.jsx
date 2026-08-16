@@ -36,6 +36,10 @@ export default function PhotocardPullCard({ content }) {
           <img
             src={member.photoUrl}
             alt={member.name}
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/photos/placeholder.svg";
+            }}
             style={{ width: "100%", borderRadius: "6px" }}
           />
           <p style={{ margin: "6px 0 0", fontWeight: 500 }}>{member.name}</p>

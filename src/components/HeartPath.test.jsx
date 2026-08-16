@@ -35,3 +35,22 @@ test("clicking a locked marker does not call onSelectDay", async () => {
   await user.click(screen.getByLabelText("match the member"));
   expect(onSelectDay).not.toHaveBeenCalled();
 });
+
+test("an unlocked day that has not been opened shows a sparkle", () => {
+  render(
+    <HeartPath days={days} today="2026-08-17" onSelectDay={() => {}} isOpened={() => false} />
+  );
+  expect(screen.getAllByLabelText("new")).toHaveLength(2);
+});
+
+test("an unlocked day that has already been opened does not show a sparkle", () => {
+  render(
+    <HeartPath
+      days={days}
+      today="2026-08-17"
+      onSelectDay={() => {}}
+      isOpened={(date) => date === "2026-08-16"}
+    />
+  );
+  expect(screen.getAllByLabelText("new")).toHaveLength(1);
+});

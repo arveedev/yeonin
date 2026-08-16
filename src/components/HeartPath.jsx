@@ -1,24 +1,40 @@
 import { motion } from "framer-motion";
 import { isDateUnlocked } from "../lib/dateUtils";
 
-export default function HeartPath({ days, today, onSelectDay }) {
+export default function HeartPath({ days, today, onSelectDay, isOpened = () => false }) {
   return (
     <div style={{ position: "relative", padding: "24px 16px", zIndex: 1 }}>
       {days.map((day, index) => {
         const unlocked = isDateUnlocked(day.date, today);
         const isFinale = day.type === "finale";
         const xOffset = Math.sin(index * 0.9) * 40;
+        const showSparkle = unlocked && !isOpened(day.date);
 
         return (
           <div
             key={day.date}
             style={{
+              position: "relative",
               display: "flex",
               justifyContent: "center",
               transform: `translateX(${xOffset}px)`,
               marginBottom: "18px",
             }}
           >
+            {showSparkle && (
+              <span
+                aria-label="new"
+                style={{
+                  position: "absolute",
+                  top: -6,
+                  right: `calc(50% - ${(isFinale ? 48 : 34) / 2 + 10}px)`,
+                  fontSize: "14px",
+                  pointerEvents: "none",
+                }}
+              >
+                ✨
+              </span>
+            )}
             <motion.button
               type="button"
               aria-label={day.title}
