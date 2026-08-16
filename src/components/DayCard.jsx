@@ -28,7 +28,13 @@ export default function DayCard({ day, onClose }) {
     <motion.div
       initial={{ opacity: 0, rotate: -10, scale: 0.6, y: 60 }}
       animate={{ opacity: 1, rotate: 0, scale: 1, y: 0 }}
-      exit={{ opacity: 0, rotate: 10, scale: 0.6, y: -50, transition: { duration: 0.3 } }}
+      exit={{
+        opacity: 0,
+        rotate: 20,
+        scale: 0.05,
+        y: 220,
+        transition: { duration: 0.4, ease: "easeIn" },
+      }}
       transition={{ type: "spring", stiffness: 260, damping: 18 }}
       style={{
         position: "relative",

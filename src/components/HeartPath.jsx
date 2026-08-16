@@ -26,13 +26,15 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
   const finaleDay = days[days.length - 1];
   const countdownNumber = finaleDay ? daysUntil(today, finaleDay.date) : null;
 
-  // A bounded random walk instead of a fixed curve, so the path wanders
-  // unpredictably day to day rather than tracing one constant direction.
-  let cursor = 0;
-  const offsets = days.map((_, index) => {
-    const step = (pseudoRandom(index * 12.9898 + 4) - 0.5) * 90;
-    cursor = Math.max(-100, Math.min(100, cursor + step));
-    return cursor;
+  // Independent random jitter per day, smoothed against its neighbors so the
+  // path bends freely in both directions with no fixed curve or direction,
+  // and never gets stuck hugging one edge the way a clamped walk can.
+  const jitter = days.map((_, index) => pseudoRandom(index * 17.233 + 5) * 2 - 1);
+  const offsets = jitter.map((value, index) => {
+    const prev = jitter[index - 1] ?? value;
+    const next = jitter[index + 1] ?? value;
+    const smoothed = (prev + value * 2 + next) / 4;
+    return smoothed * 140;
   });
 
   return (
@@ -41,13 +43,14 @@ export default function HeartPath({ days, today, onSelectDay, isOpened = () => f
         <div
           aria-hidden="true"
           style={{
-            position: "absolute",
+            position: "fixed",
             inset: 0,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            fontSize: "min(45vw, 280px)",
-            fontWeight: 500,
+            fontFamily: "var(--font-display)",
+            fontSize: "min(50vw, 320px)",
+            fontWeight: 700,
             color: "var(--color-bts-purple)",
             opacity: 0.5,
             zIndex: 0,

@@ -13,8 +13,12 @@ export default function ParticleField({ count = 18 }) {
     const delay = pseudoRandom(i + 50) * 6;
     const duration = 9 + pseudoRandom(i + 100) * 12;
     const glyph = GLYPHS[i % GLYPHS.length];
-    const size = 10 + pseudoRandom(i + 200) * 26; // 10px - 36px, randomized per particle
-    const isNear = size > 24; // larger particles read as closer to the viewer
+    // Most particles stay small and distant; roughly one in four reads as
+    // "close to the screen" — big and softly blurred, like foreground bokeh.
+    const isNear = pseudoRandom(i + 700) > 0.75;
+    const size = isNear
+      ? 70 + pseudoRandom(i + 200) * 90 // 70px - 160px, unmistakably close
+      : 10 + pseudoRandom(i + 200) * 18; // 10px - 28px, distant
     // Independent horizontal drift keyframes so each particle wanders on
     // its own gust instead of falling in one constant direction.
     const gustA = (pseudoRandom(i + 300) - 0.5) * 180;
@@ -45,14 +49,14 @@ export default function ParticleField({ count = 18 }) {
             top: "-10%",
             fontSize: `${p.size}px`,
             color: "var(--color-buckwheat-white)",
-            filter: p.isNear ? "blur(2px)" : "none",
+            filter: p.isNear ? "blur(6px)" : "none",
           }}
           initial={{ y: "0vh", x: 0, rotate: 0, opacity: 0 }}
           animate={{
             y: "120vh",
             x: [0, p.gustA, p.gustB, p.gustC, 0],
             rotate: [0, p.rotate, -p.rotate, p.rotate, 0],
-            opacity: [0, 1, 1, 1, 0],
+            opacity: p.isNear ? [0, 0.6, 0.6, 0.6, 0] : [0, 1, 1, 1, 0],
           }}
           transition={{
             y: { duration: p.duration, delay: p.delay, repeat: Infinity, ease: "linear" },
