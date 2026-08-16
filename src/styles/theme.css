@@ -1,0 +1,24 @@
+:root {
+  --color-bg-start: #241338;
+  --color-bg-end: #3a2110;
+  --color-bts-purple: #a970d8;
+  --color-bts-purple-dark: #7f4fb0;
+  --color-goblin-amber: #f2b25c;
+  --color-scarf-red: #b6342c;
+  --color-buckwheat-white: #f6f2ea;
+  --color-text-light: #f0e0ff;
+  --color-text-muted: #cbb8e0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(160deg, var(--color-bg-start), var(--color-bg-end));
+  color: var(--color-text-light);
+  font-family: system-ui, sans-serif;
+  overflow-x: hidden;
+}
