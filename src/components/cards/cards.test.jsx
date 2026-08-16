@@ -10,10 +10,10 @@ test("OpeningSceneCard renders the message", () => {
   expect(screen.getByText("our beginning")).toBeInTheDocument();
 });
 
-test("LetterFragmentCard renders the fragment number and text", () => {
+test("LetterFragmentCard renders the fragment text without a numbered label", () => {
   render(<LetterFragmentCard content={{ fragmentNumber: 3, text: "a fragment" }} />);
-  expect(screen.getByText(/fragment 3/i)).toBeInTheDocument();
   expect(screen.getByText("a fragment")).toBeInTheDocument();
+  expect(screen.queryByText(/fragment 3/i)).not.toBeInTheDocument();
 });
 
 test("MemoryPhotoCard renders the photo and caption", () => {

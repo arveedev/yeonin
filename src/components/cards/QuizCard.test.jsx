@@ -15,18 +15,21 @@ test("shows an error when checking without a selection", async () => {
   expect(screen.getByText(/select an option first/i)).toBeInTheDocument();
 });
 
-test("shows correct feedback when the right option is chosen", async () => {
+test("shows a correct icon on the chosen button when right, with no text feedback", async () => {
   const user = userEvent.setup();
   render(<QuizCard content={content} />);
   await user.click(screen.getByLabelText("b"));
   await user.click(screen.getByRole("button", { name: /check/i }));
-  expect(screen.getByText(/correct/i)).toBeInTheDocument();
+  expect(screen.getByLabelText("correct")).toBeInTheDocument();
+  expect(screen.queryByText(/correct!/i)).not.toBeInTheDocument();
+  expect(screen.queryByText(/not quite/i)).not.toBeInTheDocument();
 });
 
-test("shows incorrect feedback when the wrong option is chosen", async () => {
+test("shows an incorrect icon on the chosen button when wrong, with no text feedback", async () => {
   const user = userEvent.setup();
   render(<QuizCard content={content} />);
   await user.click(screen.getByLabelText("a"));
   await user.click(screen.getByRole("button", { name: /check/i }));
-  expect(screen.getByText(/not quite/i)).toBeInTheDocument();
+  expect(screen.getByLabelText("incorrect")).toBeInTheDocument();
+  expect(screen.queryByText(/not quite/i)).not.toBeInTheDocument();
 });

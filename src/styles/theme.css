@@ -1,7 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Quicksand:wght@400;500;600;700&display=swap');
 
 :root {
   --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Quicksand", system-ui, sans-serif;
+  --font-letter: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --color-bg-start: #241338;
   --color-bg-end: #3a2110;
   --color-bts-purple: #a970d8;
@@ -22,6 +24,12 @@ body {
   min-height: 100vh;
   background: linear-gradient(160deg, var(--color-bg-start), var(--color-bg-end));
   color: var(--color-text-light);
-  font-family: system-ui, sans-serif;
+  font-family: var(--font-body);
   overflow-x: hidden;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
 }

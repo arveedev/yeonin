@@ -4,13 +4,19 @@ export default function LetterFragmentCard({ content }) {
       style={{
         border: "1px solid var(--color-scarf-red)",
         borderRadius: "8px",
-        padding: "16px",
+        padding: "18px",
       }}
     >
-      <p style={{ color: "var(--color-scarf-red)", fontSize: "12px", margin: 0 }}>
-        letter fragment {content.fragmentNumber}
+      <p
+        style={{
+          margin: 0,
+          fontFamily: "var(--font-letter)",
+          fontSize: "19px",
+          lineHeight: 1.7,
+        }}
+      >
+        {content.text}
       </p>
-      <p style={{ marginTop: "8px" }}>{content.text}</p>
     </div>
   );
 }

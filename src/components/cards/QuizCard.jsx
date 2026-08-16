@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
 
 export default function QuizCard({ content }) {
   const [selected, setSelected] = useState(null);
@@ -24,29 +25,80 @@ export default function QuizCard({ content }) {
     <div>
       <p>{content.question}</p>
       <div role="radiogroup" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-        {content.options.map((option, index) => (
-          <label key={option} style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <input
-              type="radio"
-              name="quiz-option"
+        {content.options.map((option, index) => {
+          const isSelected = selected === index;
+          const showCorrect = checked && isSelected && index === content.correctIndex;
+          const showWrong = checked && isSelected && index !== content.correctIndex;
+
+          return (
+            <motion.button
+              key={option}
+              type="button"
+              role="radio"
+              aria-checked={isSelected}
               aria-label={option}
-              checked={selected === index}
-              onChange={() => handleSelect(index)}
-            />
-            {option}
-          </label>
-        ))}
+              onClick={() => handleSelect(index)}
+              animate={
+                showWrong
+                  ? { x: [0, -8, 8, -8, 8, 0] }
+                  : showCorrect
+                    ? { scale: [1, 1.06, 1] }
+                    : { x: 0, scale: 1 }
+              }
+              transition={{ duration: 0.45 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "10px",
+                padding: "10px 14px",
+                borderRadius: "8px",
+                textAlign: "left",
+                border: `1px solid ${
+                  showCorrect
+                    ? "var(--color-goblin-amber)"
+                    : showWrong
+                      ? "var(--color-scarf-red)"
+                      : "var(--color-bts-purple)"
+                }`,
+                background: isSelected ? "rgba(169, 112, 216, 0.18)" : "transparent",
+                color: "var(--color-text-light)",
+                cursor: "pointer",
+              }}
+            >
+              <span>{option}</span>
+              {showCorrect && (
+                <motion.span
+                  aria-label="correct"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                  style={{ color: "var(--color-goblin-amber)", fontWeight: 700, fontSize: "16px" }}
+                >
+                  ✓
+                </motion.span>
+              )}
+              {showWrong && (
+                <motion.span
+                  aria-label="incorrect"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                  style={{ color: "var(--color-scarf-red)", fontWeight: 700, fontSize: "16px" }}
+                >
+                  ✕
+                </motion.span>
+              )}
+            </motion.button>
+          );
+        })}
       </div>
 
       {error && <p style={{ color: "var(--color-scarf-red)", fontSize: "13px" }}>{error}</p>}
 
-      <button type="button" onClick={handleCheck}>
+      <button type="button" onClick={handleCheck} style={{ marginTop: "10px" }}>
         check
       </button>
-
-      {checked && (
-        <p>{selected === content.correctIndex ? "correct!" : "not quite — but it's still us."}</p>
-      )}
     </div>
   );
 }

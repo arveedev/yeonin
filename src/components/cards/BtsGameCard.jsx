@@ -3,9 +3,11 @@ import { motion } from "framer-motion";
 import { BTS_MEMBERS } from "../../data/btsMembers";
 
 export default function BtsGameCard({ content }) {
+  const [selectedId, setSelectedId] = useState(null);
   const [result, setResult] = useState(null);
 
   const handlePick = (memberId) => {
+    setSelectedId(memberId);
     setResult(memberId === content.correctMemberId ? "correct" : "wrong");
   };
 
@@ -13,29 +15,70 @@ export default function BtsGameCard({ content }) {
     <div>
       <p>{content.clue}</p>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: "8px" }}>
-        {BTS_MEMBERS.map((member) => (
-          <motion.button
-            key={member.id}
-            type="button"
-            whileTap={{ scale: 0.95 }}
-            onClick={() => handlePick(member.id)}
-            style={{
-              padding: "10px",
-              borderRadius: "8px",
-              border: "1px solid var(--color-bts-purple)",
-              background:
-                result === "correct" && member.id === content.correctMemberId
-                  ? "var(--color-bts-purple)"
-                  : "transparent",
-              color: "var(--color-text-light)",
-            }}
-          >
-            {member.name}
-          </motion.button>
-        ))}
+        {BTS_MEMBERS.map((member) => {
+          const isSelected = selectedId === member.id;
+          const showCorrect = isSelected && result === "correct";
+          const showWrong = isSelected && result === "wrong";
+
+          return (
+            <motion.button
+              key={member.id}
+              type="button"
+              onClick={() => handlePick(member.id)}
+              whileTap={{ scale: 0.95 }}
+              animate={
+                showWrong
+                  ? { x: [0, -8, 8, -8, 8, 0] }
+                  : showCorrect
+                    ? { scale: [1, 1.08, 1] }
+                    : { x: 0, scale: 1 }
+              }
+              transition={{ duration: 0.45 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: "6px",
+                padding: "10px",
+                borderRadius: "8px",
+                border: `1px solid ${
+                  showCorrect
+                    ? "var(--color-goblin-amber)"
+                    : showWrong
+                      ? "var(--color-scarf-red)"
+                      : "var(--color-bts-purple)"
+                }`,
+                background: showCorrect ? "var(--color-bts-purple)" : "transparent",
+                color: "var(--color-text-light)",
+              }}
+            >
+              <span>{member.name}</span>
+              {showCorrect && (
+                <motion.span
+                  aria-label="correct"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                  style={{ color: "var(--color-goblin-amber)", fontWeight: 700 }}
+                >
+                  ✓
+                </motion.span>
+              )}
+              {showWrong && (
+                <motion.span
+                  aria-label="incorrect"
+                  initial={{ scale: 0, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 15 }}
+                  style={{ color: "var(--color-scarf-red)", fontWeight: 700 }}
+                >
+                  ✕
+                </motion.span>
+              )}
+            </motion.button>
+          );
+        })}
       </div>
-      {result === "correct" && <p>correct!</p>}
-      {result === "wrong" && <p>try again</p>}
     </div>
   );
 }
